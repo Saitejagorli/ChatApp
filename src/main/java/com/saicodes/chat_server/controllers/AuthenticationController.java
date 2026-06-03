@@ -8,6 +8,7 @@ import com.saicodes.chat_server.dto.response.AuthResponse;
 import com.saicodes.chat_server.dto.response.SuccessResponse;
 import com.saicodes.chat_server.exceptions.InvalidRefreshTokenException;
 import com.saicodes.chat_server.services.AuthenticationService;
+import com.saicodes.chat_server.utils.Responses;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,6 +32,7 @@ import java.util.Arrays;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final Responses responses;
 
     @Value("${refreshtoken.expiration.seconds}")
     private long refreshTokenExpiration;
@@ -38,7 +40,7 @@ public class AuthenticationController {
     @PostMapping("/register")
     public ResponseEntity<SuccessResponse<AuthResponse>> register(@Valid @RequestBody RegistrationRequest registrationRequest, HttpServletRequest request, HttpServletResponse response) {
 
-        AuthUserCommand command = buildAuthCommand(registrationRequest.email(), registrationRequest.password(), registrationRequest.role(), request);
+        AuthUserCommand command = buildAuthCommand(registrationRequest.email(), registrationRequest.password(),registrationRequest.username(), registrationRequest.role(), request);
 
         AuthTokens tokens = authenticationService.register(command);
 
@@ -46,18 +48,18 @@ public class AuthenticationController {
         setRefreshTokenCookie(response, tokens.REFRESH_TOKEN(), refreshTokenExpiration);
 
         //  sending access token in response body
-        return buildSuccessResponse(HttpStatus.CREATED, "User registered successfully", new AuthResponse(tokens.ACCESS_TOKEN()));
+        return responses.buildSuccessResponse(HttpStatus.CREATED, "User registered successfully", new AuthResponse(tokens.ACCESS_TOKEN()));
     }
 
     @PostMapping("/login")
     public ResponseEntity<SuccessResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request, HttpServletResponse response) {
 
-        AuthUserCommand command = buildAuthCommand(loginRequest.email(), loginRequest.password(), null, request);
+        AuthUserCommand command = buildAuthCommand(loginRequest.email(), loginRequest.password(), null, null,request);
 
         AuthTokens tokens = authenticationService.login(command);
         setRefreshTokenCookie(response, tokens.REFRESH_TOKEN(), refreshTokenExpiration);
 
-        return buildSuccessResponse(HttpStatus.OK, "User logged in successfully", new AuthResponse(tokens.ACCESS_TOKEN()));
+        return responses.buildSuccessResponse(HttpStatus.OK, "User logged in successfully", new AuthResponse(tokens.ACCESS_TOKEN()));
     }
 
     @PostMapping("/refresh")
@@ -70,7 +72,7 @@ public class AuthenticationController {
 
         AuthTokens authTokens = authenticationService.refreshToken(refreshToken,request.getHeader("User-Agent"),request.getRemoteAddr());
         setRefreshTokenCookie(response, authTokens.REFRESH_TOKEN(), refreshTokenExpiration);
-        return buildSuccessResponse(HttpStatus.OK,"Token refreshed successfully",new AuthResponse(authTokens.ACCESS_TOKEN()));
+        return responses.buildSuccessResponse(HttpStatus.OK,"Token refreshed successfully",new AuthResponse(authTokens.ACCESS_TOKEN()));
     }
 
     @PostMapping("/logout")
@@ -84,14 +86,15 @@ public class AuthenticationController {
 
         setRefreshTokenCookie(response, "", 0);
 
-        return buildSuccessResponse(HttpStatus.OK, "User logged out successfully", null);
+        return responses.buildSuccessResponse(HttpStatus.OK, "User logged out successfully", null);
     }
 
     // helper methods
-    private AuthUserCommand buildAuthCommand(String email, String password, String role, HttpServletRequest request) {
+    private AuthUserCommand buildAuthCommand(String email, String password, String username, String role, HttpServletRequest request) {
         return AuthUserCommand.builder()
                 .email(email)
                 .password(password)
+                .username(username)
                 .role(role)
                 .userAgent(request.getHeader("User-Agent"))
                 .ipAddress(request.getRemoteAddr())
@@ -123,14 +126,5 @@ public class AuthenticationController {
         }
 
         return refreshToken;
-    }
-
-    private <T> ResponseEntity<SuccessResponse<T>> buildSuccessResponse(
-            HttpStatus status, String message, T data) {
-        return ResponseEntity
-                .status(status)
-                .body(
-                        SuccessResponse.of(message, data)
-                );
     }
 }

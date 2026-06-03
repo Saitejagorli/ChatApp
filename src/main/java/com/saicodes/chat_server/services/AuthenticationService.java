@@ -33,7 +33,7 @@ public class AuthenticationService {
 
         log.info("Registering user {}", command.email());
 
-        User user = userService.saveUser(command.email(), command.password(), Role.valueOf(command.role().toUpperCase()));
+        User user = userService.saveUser(command.email(), command.password(), command.username(),Role.valueOf(command.role().toUpperCase()));
         log.info("User {} saved in database", user.getEmail());
 
         return generateTokens(user, command.userAgent(), command.ipAddress());

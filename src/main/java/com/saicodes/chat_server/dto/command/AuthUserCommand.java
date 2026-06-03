@@ -7,6 +7,7 @@ import lombok.Builder;
 public record AuthUserCommand(
         String email,
         String password,
+        String username,
         String role,
         String userAgent,
         String ipAddress

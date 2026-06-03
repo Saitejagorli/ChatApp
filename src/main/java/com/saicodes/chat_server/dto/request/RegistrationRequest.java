@@ -3,6 +3,7 @@ package com.saicodes.chat_server.dto.request;
 import com.saicodes.chat_server.validation.ValidRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegistrationRequest(
@@ -16,6 +17,11 @@ public record RegistrationRequest(
         @Size(min = 8, message = "Password must be at least 8 characters long")
         @Size(max = 128, message = "Password cannot exceed 128 characters")
         String password,
+
+        @NotBlank(message = "Username is required")
+        @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+        @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "Username can only contain letters, numbers, and underscores")
+        String username,
 
         @NotBlank(message = "Role is required")
         @ValidRole
