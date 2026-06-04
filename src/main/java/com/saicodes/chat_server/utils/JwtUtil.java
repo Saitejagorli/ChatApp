@@ -26,10 +26,10 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateAccessToken(String email, Role role) {
+    public String generateAccessToken(String userId, Role role) {
         return Jwts.builder()
                 .issuer("ChatServer")
-                .subject(email)
+                .subject(userId)
                 .claim("role", "ROLE_"+role.name())
                 .issuedAt(new Date())
                 .expiration(new Date(Instant.now().plusSeconds(expiration).toEpochMilli()))
@@ -60,7 +60,7 @@ public class JwtUtil {
                 .getPayload();
     }
 
-    public String extractEmail(String token) {
+    public String extractUserId(String token) {
         return extractClaims(token).getSubject();
     }
 
