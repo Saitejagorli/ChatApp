@@ -30,8 +30,8 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<SuccessResponse<UserDto>> getUser(){
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getPrincipal().toString();
-        User user = userService.getUserByEmail(email);
+        String userId = auth.getPrincipal().toString();
+        User user = userService.getUserById(userId);
 
         return responses.buildSuccessResponse(HttpStatus.OK,"User data fetched successfully",userMapper.toUserDto(user));
 

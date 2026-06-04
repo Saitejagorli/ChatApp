@@ -45,6 +45,13 @@ public class UserService {
                 );
     }
 
+    public User getUserById(String userId) {
+        return userRepository.findById(Long.parseLong(userId))
+                .orElseThrow(
+                        () -> new UsernameNotFoundException("User not found")
+                );
+    }
+
     public List<User> getUsersByUsername(String username) {
         return userRepository.findTop10ByUsernameContainingIgnoreCase(username);
     }
