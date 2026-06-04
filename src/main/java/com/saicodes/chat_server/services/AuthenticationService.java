@@ -73,7 +73,7 @@ public class AuthenticationService {
     }
 
     private AuthTokens generateTokens(User user, String userAgent, String ipAddress) {
-        String accessToken = jwtUtil.generateAccessToken(user.getEmail(), user.getRole());
+        String accessToken = jwtUtil.generateAccessToken(user.getId().toString(), user.getRole());
         log.debug("Access token generated for user {}", user.getEmail());
 
         String refreshToken = refreshTokenService.generateRefreshToken(user, userAgent, ipAddress).getToken();
@@ -81,84 +81,4 @@ public class AuthenticationService {
 
         return new AuthTokens(accessToken, refreshToken);
     }
-
-//    private final UserService userService;
-//    private final RefreshTokenService refreshTokenService;
-//    private final JwtUtil jwtUtil;
-//
-//    @Value("${refreshtoken.expiration.seconds}")
-//    private Long refreshTokenExpiration;
-//
-//    public LoginResponse register(RegistrationRequest request, HttpServletResponse response) {
-////        User user = userService.saveUser(request);
-////        if(user.getRole() == Role.USER){
-////            walletService.createWallet(user);
-////        }
-////        return issueTokens(user, response);
-//        return null;
-//    }
-//
-//    private LoginResponse issueTokens(User user, HttpServletResponse response) {
-//        String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRole());
-//        String refreshToken = createRefreshToken(user);
-//        setRefreshTokenCookie(response, refreshToken);
-//        return new LoginResponse(accessToken);
-//    }
-//
-//    private String createRefreshToken(User user) {
-//
-//        String token = UUID.randomUUID().toString();
-//
-//        RefreshToken refreshToken = RefreshToken.builder()
-//                .token((token))
-//                .user(user)
-//                .createdAt(Instant.now())
-//                .expiresAt(Instant.now().plusSeconds(refreshTokenExpiration))
-//                .build();
-//
-////        refreshTokenService.saveRefreshToken(refreshToken);
-//
-//        return token;
-//    }
-//
-//    private void setRefreshTokenCookie(HttpServletResponse response, String token) {
-//        ResponseCookie cookie = ResponseCookie.from("refreshToken", token)
-//                .httpOnly(true)
-//                .secure(false)
-//                .sameSite("Lax")
-//                .path("/api/v1/auth")
-//                .maxAge(Duration.ofSeconds(refreshTokenExpiration))
-//                .build();
-//        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-//    }
-//
-//    private void clearRefreshTokenCookie(HttpServletResponse response) {
-//        ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
-//                .httpOnly(true)
-//                .secure(false)
-//                .sameSite("Lax")
-//                .path("/api/v1/auth")
-//                .maxAge(0)
-//                .build();
-//        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-//    }
-//
-//    private LoginResponse issueTokens(User user, HttpServletResponse response) {
-//        String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRole());
-//        String refreshToken = createRefreshToken(user);
-//        setRefreshTokenCookie(response, refreshToken);
-//        return new LoginResponse(accessToken);
-//    }
-//
-//    private String extractRefreshTokenFromCookie(HttpServletRequest request) {
-//        Cookie[] cookies = request.getCookies();
-//        if (cookies == null) {
-////            throw new RefreshTokenException("Refresh token missing");
-//        }
-//        return Arrays.stream(cookies)
-//                .filter(c -> c.getName().equals("refreshToken"))
-//                .findFirst()
-//                .orElseThrow(() -> new RefreshTokenException("Refresh token missing"))
-//                .getValue();
-//    }
 }
